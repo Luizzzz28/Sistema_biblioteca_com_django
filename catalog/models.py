@@ -1,8 +1,24 @@
+from urllib.parse import urlencode
 from django.conf import settings
 from django.db import models
 from django.db.models import F, Q
 from django.db.models.functions import Cast
 from django.utils import timezone
+
+
+class Category(models.Model):
+    """Gênero ou assunto de um livro (Romance, Tecnologia, História...)."""
+
+    name = models.CharField("Nome", max_length=100, unique=True)  # não pode haver duas categorias iguais
+    description = models.TextField("Descrição", blank=True)  # texto longo e opcional
+
+    class Meta:
+        ordering = ["name"]
+        verbose_name = "Categoria"
+        verbose_name_plural = "Categorias"
+
+    def __str__(self):
+        return self.name
 
 
 class Book(models.Model):
@@ -25,7 +41,21 @@ class Book(models.Model):
         verbose_name="Capa"
     )
     
-    created_at = models.DateTimeField(auto_now_add=True, verbose_name="Cadastrado em")
+    # Campos da Aula 4. Todos são opcionais para não quebrar os livros que já estavam cadastrados.
+    # SET_NULL: se a categoria for apagada, o livro continua existindo, só que sem categoria.
+    category = models.ForeignKey(
+        Category,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="books",  # permite fazer categoria.books.all()
+        verbose_name="Categoria",
+    )
+    language = models.CharField("Idioma", max_length=50, blank=True)
+    publisher = models.CharField("Editora", max_length=150, blank=True)
+    edition_year = models.PositiveSmallIntegerField("Ano de edição", null=True, blank=True)
+
+    created_at = models.DateTimeField("Cadastrado em", auto_now_add=True)  # preenchido sozinho na criação
 
     class Meta:
         ordering = ["title"]  # Ordena por título
@@ -98,3 +128,31 @@ class Loan(models.Model):
         if not self.returned_at:
             self.returned_at = timezone.now()
             self.save(update_fields=["returned_at"])
+
+
+class SearchQuery(models.Model):
+    """Uma busca feita por um usuário, guardada para o histórico."""
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="searches",  # permite fazer user.searches.all()
+        verbose_name="Usuário",
+    )
+    q = models.CharField("Texto buscado", max_length=255, blank=True)
+    # JSONField guarda um dicionário inteiro, ex.: {"q": "python", "categoria": "3"}.
+    # default=dict (sem parênteses): cada busca nova recebe o seu próprio dicionário vazio.
+    params = models.JSONField("Filtros usados", default=dict, blank=True)
+    created_at = models.DateTimeField("Feita em", auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]  # buscas mais recentes primeiro
+        verbose_name = "Busca"
+        verbose_name_plural = "Buscas"
+
+    def __str__(self):
+        return f"{self.user} buscou “{self.q or '(só filtros)'}”"
+
+    def as_querystring(self):
+        """Transforma os filtros guardados de volta em texto de URL ('q=...&categoria=...')."""
+        return urlencode(self.params)
