@@ -1,0 +1,3 @@
+# Dependências do projeto Sistema de Biblioteca com Django
+Django==5.2.17
+Pillow==11.3.0
