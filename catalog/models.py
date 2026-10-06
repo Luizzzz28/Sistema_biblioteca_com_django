@@ -74,7 +74,7 @@ class Loan(models.Model):
         # Constraint: garante que due_date não seja antes de borrowed_at
         constraints = [
             models.CheckConstraint(
-                check=Q(due_date__gte=Cast(F("borrowed_at"), output_field=models.DateField())),
+                condition=Q(due_date__gte=Cast(F("borrowed_at"), output_field=models.DateField())),
                 name="loan_due_after_borrowed",
             ),
         ]
