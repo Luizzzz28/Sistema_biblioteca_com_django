@@ -1,180 +1,164 @@
-{% extends 'base.html' %}
+{% extends "base.html" %}
 {% block title %}Livros · Biblioteca{% endblock %}
 {% block content %}
-  <h1>Livros disponíveis</h1>
+  <h1>Acervos e Livros Disponíveis</h1>
 
-  {# ========================================= #}
-  {# BLOCO 1: FORMULÁRIO DE BUSCA E FILTROS   #}
-  {# ========================================= #}
-  
-  <form method="get" style="margin-bottom: 1.5rem; padding: 1rem; background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 8px;">
-    
-    {# Linha 1: Campo de busca e seletor de paginação #}
-    <div style="display: grid; grid-template-columns: 1fr auto; gap: 1rem; margin-bottom: 1rem;">
-      
-      {# Campo de busca #}
+  {# Formulário de busca. É GET: os filtros vão para a URL e não precisam de csrf_token. #}
+  <form class="card" method="get">
+    <div class="form-grid">
       <div>
-        <label for="q" style="display: block; margin-bottom: 0.3rem; font-weight: 500;">
-          Buscar por título, autor ou ISBN
-        </label>
-        <input 
-          id="q" 
-          type="text" 
-          name="q" 
-          value="{{ q }}" 
-          placeholder="Ex.: Python, Machado de Assis, 9788544001196" 
-          style="width: 100%; padding: 0.5rem; border: 1px solid var(--btn-border); border-radius: 4px; background: var(--bg); color: var(--text);"
-        >
+        <label for="q">Buscar por título, autor ou ISBN</label>
+        {# params é o request.GET enviado pela view: params.q é o texto buscado #}
+        {# list="suggestions" liga o campo à lista de sugestões do autocompletar #}
+        <input id="q" type="text" name="q" value="{{ params.q }}" placeholder="Ex.: Machado"
+               list="suggestions" autocomplete="off">
+        <datalist id="suggestions"></datalist>
       </div>
-
-      {# Seletor de paginação #}
       <div>
-        <label for="mostrar" style="display: block; margin-bottom: 0.3rem; font-weight: 500;">
-          Itens por página
-        </label>
-        <select 
-          id="mostrar" 
-          name="mostrar" 
-          style="width: 100%; padding: 0.5rem; border: 1px solid var(--btn-border); border-radius: 4px; background: var(--bg); color: var(--text);"
-        >
-          <option value="20" {% if mostrar == "20" %}selected{% endif %}>20 itens</option>
-          <option value="todos" {% if mostrar == "todos" %}selected{% endif %}>Mostrar todos</option>
+        <label for="categoria">Categoria</label>
+        <select id="categoria" name="categoria">
+          <option value="">Todas</option>
+          {% for category in categories %}
+            {# Da URL tudo chega como texto ("3"); stringformat:"s" converte o id (3) em texto para comparar #}
+            <option value="{{ category.id }}" {% if params.categoria == category.id|stringformat:"s" %}selected{% endif %}>
+              {{ category.name }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label for="ordenar">Ordenar por</label>
+        <select id="ordenar" name="ordenar">
+          {# order_options é a lista de pares (valor, texto) montada na view #}
+          {% for value, label in order_options %}
+            <option value="{{ value }}" {% if params.ordenar == value %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
         </select>
       </div>
     </div>
-
-    {# Linha 2: Checkbox e botões #}
-    <div style="display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;">
-      
-      {# Checkbox de disponibilidade #}
-      <div style="display: flex; align-items: center; gap: 0.4rem;">
-        <input 
-          id="disp" 
-          type="checkbox" 
-          name="disponivel" 
-          value="1" 
-          {% if show_only_available %}checked{% endif %}
-          style="cursor: pointer;"
-        >
-        <label for="disp" style="cursor: pointer; user-select: none;">
-          Somente com cópias disponíveis
-        </label>
-      </div>
-
-      {# Botões de ação #}
-      <div style="margin-left: auto; display: flex; gap: 0.5rem;">
-        <button class="btn" type="submit" style="background: var(--accent); color: var(--primary); font-weight: 600;">
-          🔍 Filtrar
-        </button>
-        <a class="btn" href="{% url 'catalog:book_list' %}">
-          ✖ Limpar
-        </a>
-      </div>
+    <div class="actions">
+      <label>
+        <input type="checkbox" name="disponivel" value="1" {% if params.disponivel == "1" %}checked{% endif %}>
+        Somente com cópias disponíveis
+      </label>
+      <button class="btn btn-primary" type="submit" align="right">Filtrar</button>
+      <a class="btn" href="{% url 'catalog:book_list' %}">Limpar</a>
     </div>
+    <br>
+    {# request.GET.urlencode repete os filtros atuais no link: o arquivo traz o mesmo resultado da tela #}
   </form>
 
-  {# ========================================= #}
-  {# BLOCO 2: INFORMAÇÕES SOBRE OS RESULTADOS #}
-  {# ========================================= #}
-  
-  {% if q or show_only_available %}
-    <p class="muted" style="margin-bottom: 1rem;">
-      {% if total_count == 0 %}
-        Nenhum livro encontrado com os filtros aplicados.
-      {% elif total_count == 1 %}
-        1 livro encontrado.
-      {% else %}
-        {{ total_count }} livros encontrados.
-      {% endif %}
-    </p>
+  <div class="actions">
+    <h4>
+        Baixar dados dos livros filtrados em EXCEL OU CSV: {# request.GET.urlencode repete os filtros atuais no link: o arquivo traz o mesmo resultado da tela #}
+    <a class="btn" href="{% url 'catalog:export_books' 'csv' %}?{{ request.GET.urlencode }}">Baixar CSV</a>
+    <a class="btn" href="{% url 'catalog:export_books' 'xlsx' %}?{{ request.GET.urlencode }}">Baixar Excel</a>
+    </h4>
+  </div>
+  <br>
+
+  {# Se a busca veio da tela de busca avançada, mostra um link para voltar #}
+  {% if advanced_search %}
+    <a class="btn" href="{% url 'catalog:advanced_search' %}">Voltar à busca avançada</a>
   {% endif %}
+  {# Tabela com os livros da página atual #}
+  {% if page_obj %}
+  <span class="muted">Há {{ page_obj.paginator.count }} livro(s) encontrado(s).</span>
+  <span class="spacer"></span>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Capa</th>
+            <th>Título</th>
+            <th>Autor(a)</th>
+            <th>Categoria</th>
+            <th>Ano</th>
+            <th>Disponíveis</th>
+            <th>Ação</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for book in page_obj %}
+            <tr>
+              <td>
+                {% if book.image %}
+                  <img class="cover" src="{{ book.image.url }}" alt="Capa de {{ book.title }}" width="90" height="100">
+                {% else %}
+                  <div class="cover">sem capa</div>
+                {% endif %}
+              </td>
+              {# O idioma só aparece quando não é português #}
+              <td>{{ book.title }}{% if book.language and book.language != "Português" %} <span class="muted">({{ book.language }})</span>{% endif %}</td>
+              <td>{{ book.author }}</td>
+              {# default mostra um travessão quando o valor está vazio #}
+              <td>{{ book.category.name|default:"—" }}</td>
+              <td>{{ book.edition_year|default:"—" }}</td>
+              {# book.available vem do annotate da view: não faz consulta extra #}
+              <td>{{ book.available }} de {{ book.copies_total }}</td>
+              <td>
+                {% if book.available > 0 %}
+                  <form class="inline" method="post" action="{% url 'catalog:borrow_book' book.id %}">
+                    {% csrf_token %}
+                    <button class="btn btn-primary" type="submit">Emprestar</button>
+                  </form>
+                {% else %}
+                  <button class="btn" disabled>Indisponível</button>
+                {% endif %}
+                {# Atalho visível apenas para a equipe #}
+                {% if user.is_staff %}
+                  <a class="btn" href="{% url 'catalog:book_borrowers' book.id %}">Com quem está?</a>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
 
-  {# ========================================= #}
-  {# BLOCO 3: TABELA DE LIVROS                #}
-  {# ========================================= #}
-  
-  {% if books %}
-    <table>
-      <thead>
-        <tr>
-          <th>Capa</th>
-          <th>Título</th>
-          <th>Autor</th>
-          <th>ISBN</th>
-          <th>Disponíveis</th>
-          <th>Ação</th>
-        </tr>
-      </thead>
-      <tbody>
-      {% for book in books %}
-        <tr>
-          <td>
-            {# Exibe a capa do livro se houver imagem cadastrada #}
-            {% if book.image %}
-              <img src="{{ book.image.url }}" alt="Capa de {{ book.title }}" style="width: 60px; height: 90px; object-fit: cover; border-radius: 4px;">
-            {% else %}
-              <div style="width: 60px; height: 90px; background: var(--accent); border-radius: 4px; display: flex; align-items: center; justify-content: center; color: var(--bg); font-size: 12px; text-align: center;">Sem capa</div>
-            {% endif %}
-          </td>
-          <td>{{ book.title }}</td>
-          <td>{{ book.author }}</td>
-          <td class="muted">{{ book.isbn }}</td>
-          <td>{{ book.copies_available }}</td>
-          <td>
-            {% if book.copies_available > 0 %}
-              <form method="post" action="{% url 'catalog:borrow_book' book.id %}">
-                {% csrf_token %}
-                <button class="btn" type="submit">Emprestar</button>
-              </form>
-            {% else %}
-              <button class="btn" disabled>Indisponível</button>
-            {% endif %}
-          </td>
-        </tr>
-      {% endfor %}
-      </tbody>
-    </table>
-
-    {# ========================================= #}
-    {# BLOCO 4: CONTROLES DE PAGINAÇÃO          #}
-    {# ========================================= #}
-    
-    {% if page_obj and page_obj.paginator.num_pages > 1 %}
-      <nav style="margin-top: 1.5rem; display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: center; justify-content: center; padding: 1rem; background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 8px;">
-        
-        {# Botão Anterior #}
+    {# Navegação entre páginas (só aparece se houver mais de uma) #}
+    {% if page_obj.paginator.num_pages > 1 %}
+      <div class="actions">
+        {# querystring copia os parâmetros atuais da URL e troca só o page #}
         {% if page_obj.has_previous %}
-          <a class="btn" href="?q={{ q }}{% if show_only_available %}&disponivel=1{% endif %}&mostrar={{ mostrar }}&page={{ page_obj.previous_page_number }}">
-            « Anterior
-          </a>
-        {% else %}
-          <button class="btn" disabled>« Anterior</button>
+          <a class="btn" href="{% querystring page=page_obj.previous_page_number %}">« Anterior</a>
         {% endif %}
-
-        {# Informação da página atual #}
-        <span style="font-size: 0.9rem; padding: 0 1rem;">
-          Página <strong>{{ page_obj.number }}</strong> de <strong>{{ page_obj.paginator.num_pages }}</strong>
-        </span>
-
-        {# Botão Próxima #}
+        <span>Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span>
         {% if page_obj.has_next %}
-          <a class="btn" href="?q={{ q }}{% if show_only_available %}&disponivel=1{% endif %}&mostrar={{ mostrar }}&page={{ page_obj.next_page_number }}">
-            Próxima »
-          </a>
-        {% else %}
-          <button class="btn" disabled>Próxima »</button>
+          <a class="btn" href="{% querystring page=page_obj.next_page_number %}">Próxima »</a>
         {% endif %}
-      </nav>
+      </div>
     {% endif %}
-
-    {# Mensagem quando está mostrando todos #}
-    {% if mostrar == "todos" and total_count > 20 %}
-      <p class="muted" style="margin-top: 1rem; text-align: center;">
-        Mostrando todos os {{ total_count }} livros em uma única página.
-      </p>
-    {% endif %}
-
   {% else %}
-    <p class="muted">Nenhum livro cadastrado.</p>
+    <p class="muted">Nenhum livro encontrado.</p>
   {% endif %}
+
+  <script>
+    // Autocompletar: enquanto a pessoa digita, pedimos sugestões à nossa API
+    (function () {
+      const input = document.getElementById("q");
+      const list = document.getElementById("suggestions");
+      let timer;  // guarda o "cronômetro" da última tecla
+
+      input.addEventListener("input", function () {
+        clearTimeout(timer);  // cancela o pedido agendado pela tecla anterior
+        const text = input.value.trim();
+        if (text.length < 2) { list.innerHTML = ""; return; }  // menos de 2 letras: sem sugestões
+
+        // Espera a pessoa parar de digitar por 300 ms antes de perguntar ao servidor
+        timer = setTimeout(async function () {
+          // encodeURIComponent protege acentos e espaços dentro da URL
+          const url = "{% url 'catalog:book_suggestions' %}?q=" + encodeURIComponent(text);
+          const response = await fetch(url);  // chama a API sem recarregar a página
+          const data = await response.json();  // {"suggestions": [...]}
+          list.innerHTML = "";  // limpa as sugestões antigas
+          for (const suggestion of data.suggestions) {
+            const option = document.createElement("option");
+            option.value = suggestion;
+            list.appendChild(option);
+          }
+        }, 300);
+      });
+    })();
+  </script>
 {% endblock %}

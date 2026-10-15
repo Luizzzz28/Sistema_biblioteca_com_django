@@ -220,9 +220,11 @@
                 {% if user.is_authenticated %}
                     <li><a href="{% url 'catalog:book_list' %}">Livros</a></li>
                     <li><a href="{% url 'catalog:my_loans' %}">Meus empréstimos</a></li>
+                    <li><a href="{% url 'catalog:advanced_search' %}">Busca avançada</a></li>
+                    <li><a href="{% url 'catalog:search_history' %}">Histórico</a></li>
                     
                     {% if user.is_staff %}
-                        <li><a href="{% url 'catalog:admin_overdue_loans' %}">Atrasados</a></li>
+                        <li><a href="{% url 'catalog:overdue_loans' %}">Atrasados</a></li>
                         <li><a href="{% url 'admin:index' %}">Admin</a></li>
                     {% endif %}
                     

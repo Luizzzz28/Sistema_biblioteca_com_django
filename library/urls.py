@@ -17,7 +17,7 @@ urlpatterns = [
     path('', include('catalog.urls', namespace='catalog')),
     
     # Redirecionamento de compatibilidade
-    path('admin/overdue/', RedirectView.as_view(pattern_name='catalog:admin_overdue_loans', permanent=False)),
+    path('admin/overdue/', RedirectView.as_view(pattern_name='catalog:overdue_loans', permanent=False)),
 ]
 
 # Servir arquivos de media em desenvolvimento
