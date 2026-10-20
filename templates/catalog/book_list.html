@@ -41,8 +41,8 @@
         <input type="checkbox" name="disponivel" value="1" {% if params.disponivel == "1" %}checked{% endif %}>
         Somente com cópias disponíveis
       </label>
-      <button class="btn btn-primary" type="submit" align="right">Filtrar</button>
-      <a class="btn" href="{% url 'catalog:book_list' %}">Limpar</a>
+      <button class="btn btn-primary" type="submit">🔍 Filtrar</button>
+      <a class="btn" href="{% url 'catalog:book_list' %}">✖ Limpar</a>
     </div>
     <br>
     {# request.GET.urlencode repete os filtros atuais no link: o arquivo traz o mesmo resultado da tela #}
