@@ -72,6 +72,10 @@
             border-radius: 6px;
             margin-bottom: 20px;
         }
+        .spacer {
+            display: inline-block;
+            width: 60px;
+        }
     </style>
 </head>
 <body>
@@ -80,7 +84,8 @@
         
         {% if form.errors %}
             <div class="error">
-                Usuário ou senha incorretos.
+                Usuário ou senha incorretos.<br>
+                Por favor, inserir os dados corretamente e tente novamente.
             </div>
         {% endif %}
 
@@ -98,7 +103,13 @@
             </div>
             
             <button type="submit">Entrar</button>
+
+            <div><br>
+              <a href="{% url 'password_reset' %}">Esqueci minha senha</a>
+              <span class="spacer"></span>
+              <a class="btn" href="{% url 'catalog:signup' %}">Criar conta</a>
+            </div>
         </form>
-    </div>
-</body>
+      </div>
+  </body>
 </html>

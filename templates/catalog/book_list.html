@@ -83,13 +83,13 @@
             <tr>
               <td>
                 {% if book.image %}
-                  <img class="cover" src="{{ book.image.url }}" alt="Capa de {{ book.title }}" width="90" height="100">
+                  <img src="{{ book.image.url }}" alt="Capa de {{ book.title }}" style="width: 90px; height: 100px; background: var(--accent); box-shadow: 0 2px 8px rgba(0,0,0,0.2)">
                 {% else %}
                   <div class="cover">sem capa</div>
                 {% endif %}
               </td>
               {# O idioma só aparece quando não é português #}
-              <td>{{ book.title }}{% if book.language and book.language != "Português" %} <span class="muted">({{ book.language }})</span>{% endif %}</td>
+              <td><a href="{% url 'catalog:book_detail' book.id %}">{{ book.title }}</a>{% if book.language and book.language != "Português" %} <span class="muted">({{ book.language }})</span>{% endif %}</td>
               <td>{{ book.author }}</td>
               {# default mostra um travessão quando o valor está vazio #}
               <td>{{ book.category.name|default:"—" }}</td>
@@ -107,8 +107,11 @@
                 {% endif %}
                 {# Atalho visível apenas para a equipe #}
                 {% if user.is_staff %}
+                <br><br>
+                <div class="row-actions">
                   <a class="btn" href="{% url 'catalog:book_borrowers' book.id %}">Com quem está?</a>
                 {% endif %}
+                </div>
               </td>
             </tr>
           {% endfor %}
