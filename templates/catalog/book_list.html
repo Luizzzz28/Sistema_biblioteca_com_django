@@ -1,6 +1,39 @@
 {% extends "base.html" %}
 {% block title %}Livros · Biblioteca{% endblock %}
 {% block content %}
+<style>
+    .pagination {
+        width: 100%;
+        box-sizing: border-box;
+        min-height: 56px;
+        padding: 0.75rem 1rem;
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+        column-gap: 12px;
+        align-items: center;
+        background: var(--accent);
+        border-top: 1px solid var(--border);
+        border-radius: 0 0 8px 8px;
+    }
+    .pagination .previous {
+      grid-column: 1;
+      justify-self: end;
+    }
+    
+    .pagination .page-number {
+      grid-column: 2;
+      color: var(--text);
+      text-align: center;
+      font-weight: bold;
+      font-family: Arial, Helvetica, sans-serif
+    }
+    .pagination .next {
+      grid-column: 3;
+      justify-self: start;
+    }
+
+</style>
+
   <h1>Acervos e Livros Disponíveis</h1>
 
   {# Formulário de busca. É GET: os filtros vão para a URL e não precisam de csrf_token. #}
@@ -121,14 +154,21 @@
 
     {# Navegação entre páginas (só aparece se houver mais de uma) #}
     {% if page_obj.paginator.num_pages > 1 %}
-      <div class="actions">
+      <div class="pagination">
         {# querystring copia os parâmetros atuais da URL e troca só o page #}
         {% if page_obj.has_previous %}
-          <a class="btn" href="{% querystring page=page_obj.previous_page_number %}">« Anterior</a>
+          <a class="btn previous" href="{% querystring page=page_obj.previous_page_number %}">« Anterior</a>
+        {% else %}
+          <span class="previous" aria-hidden="true"></span>
         {% endif %}
-        <span>Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span>
+
+        <span class="page-number">
+          Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}
+        </span>
         {% if page_obj.has_next %}
-          <a class="btn" href="{% querystring page=page_obj.next_page_number %}">Próxima »</a>
+          <a class="btn next" href="{% querystring page=page_obj.next_page_number %}">Próxima »</a>
+        {% else %}
+          <span class="next" aria-hidden="true"></span>
         {% endif %}
       </div>
     {% endif %}

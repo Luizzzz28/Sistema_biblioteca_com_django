@@ -245,6 +245,14 @@
                         <form method="post" action="{% url 'logout' %}">
                             {% csrf_token %}
                             <button type="submit" class="logout-btn">Sair</button>
+                            <script>
+                                // Confirmação de logout
+                                document.querySelector('form[action="{% url "logout" %}"]').addEventListener('submit', function(e) {
+                                    if (!confirm('Tem certeza que deseja sair?')) {
+                                        e.preventDefault();
+                                    }
+                                });
+                            </script>
                         </form>
                     </li>
                 {% endif %}
