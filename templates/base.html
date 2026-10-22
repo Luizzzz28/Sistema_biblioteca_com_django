@@ -234,6 +234,7 @@
                     
                     {% if user.is_staff %}
                         <li><a href="{% url 'catalog:overdue_loans' %}">Atrasados</a></li>
+                        <li><a href="{% url 'catalog:reports_index' %}">Relatórios</a></li>
                         <li><a href="{% url 'admin:index' %}">Admin</a></li>
                     {% endif %}
                     
