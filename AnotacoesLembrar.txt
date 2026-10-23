@@ -13,3 +13,8 @@ Clonar uma Branch específica do Github no Terminal:
 
 Instalar dependências do requirements.txt no Python:
     pip install -r requirements.txt
+
+Link para acessar o site e servidor da biblioteca Django:
+    http://127.0.0.1:8000/
+
+Extensão do VScode para visualização do Banco de Dados: !!! SQLite Viewer !!!
