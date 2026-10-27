@@ -84,9 +84,9 @@
   <div class="actions">
     <h4>
       Baixar dados dos livros filtrados em EXCEL, CSV ou PDF: {# request.GET.urlencode repete os filtros atuais no link: o arquivo traz o mesmo resultado da tela #}
-      <a class="btn" href="{% url 'catalog:export_books' 'csv' %}?{{ request.GET.urlencode }}">Baixar CSV</a>
-      <a class="btn" href="{% url 'catalog:export_books' 'xlsx' %}?{{ request.GET.urlencode }}">Baixar Excel</a>
-      <a class="btn" href="{% url 'catalog:export_books' 'pdf' %}?{{ request.GET.urlencode }}">Baixar PDF</a>
+      <a class="btn" href="{% url 'catalog:export_books' 'csv' %}?{{ request.GET.urlencode }}"><i class="bi bi-filetype-csv" title="CSV"></i> Baixar CSV</a>
+      <a class="btn" href="{% url 'catalog:export_books' 'xlsx' %}?{{ request.GET.urlencode }}"><i class="bi bi-filetype-xlsx" title="Excel"></i> Baixar Excel</a>
+      <a class="btn" href="{% url 'catalog:export_books' 'pdf' %}?{{ request.GET.urlencode }}"><i class="bi bi-filetype-pdf" title="PDF"></i> Baixar PDF</a>
     </h4>
   </div>
   <br>
