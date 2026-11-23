@@ -21,7 +21,7 @@
           <td class="danger">{{ loan.due_date|date:'d/m/Y' }}</td>
           <td>{{ loan.borrowed_at|date:'d/m/Y H:i' }}</td>
           <td>
-            <form method="post" action="{% url 'catalog:admin_mark_returned' loan.id %}">
+            <form method="post" action="{% url 'catalog:staff_mark_returned' loan.id %}">
               {% csrf_token %}
               <button class="btn" type="submit">Marcar devolvido</button>
             </form>

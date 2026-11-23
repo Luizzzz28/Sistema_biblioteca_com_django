@@ -1,0 +1,8 @@
+# Dependências do projeto Sistema de Biblioteca com Django
+Django==5.2.17
+Pillow==11.3.0
+openpyxl #Dependência que gera arquivos Excel (.xlsx) ou CSV (.csv)
+reportlab #Dependência que gera arquivos PDF
+python-dotenv 
+    #Dependência que carrega variáveis de ambiente a partir de um arquivo de texto (.env) 
+    #diretamente para dentro da aplicação Python

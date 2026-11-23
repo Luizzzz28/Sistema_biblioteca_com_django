@@ -1,0 +1,24 @@
+Criar e Ativar um ambiente virtual Python:
+    Criar - python -m venv .venv
+    Ativar - .venv\Scripts\Activate.ps1
+    *OBS: .venv é o nome do ambiente
+
+    Em caso de falha na ativação:
+    Executar - Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned
+
+Clonar uma Branch específica do Github no Terminal:
+    git clone -b <nome-da-branch> --single-branch <url-do-repositorio>
+    No nosso caso:
+    git clone -b progresso-parte-2 --single-branch https://github.com/Luizzzz28/git-github.com-Luizzzz28-Sistema_biblioteca_com_django.git
+
+Instalar dependências do requirements.txt no Python:
+    pip install -r requirements.txt
+
+Link para acessar o site e servidor da biblioteca Django:
+    http://127.0.0.1:8000/
+
+Extensão do VScode para visualização do Banco de Dados: !!! SQLite Viewer !!!
+
+Para importar mais capas usando o comando do arquivo "importar_capas.py" e com o caminho do gerenciador de arquivos do Windows:
+    python manage.py importar_capas "C:\Users\luizf\OneDrive\Imagens\capas_livros"
+    *OBS: C:\Users\luizf\OneDrive\Imagens\capas_livros é o caminho para as imagens das capas

@@ -18,14 +18,14 @@
     </div>
   </div>
   
-  {% if active_loans %}
+  {% if loans %}
     <ul>
-      {% for loan in active_loans %}
+      {% for loan in loans %}
         <li>{{ loan.user.get_username }} — desde {{ loan.borrowed_at|date:'d/m/Y H:i' }}, 
             devolução {{ loan.due_date|date:'d/m/Y' }}</li>
       {% endfor %}
     </ul>
   {% else %}
-    <p class="muted">Nenhum empréstimo ativo para este livro.</p>
+    <p class="muted">Nenhum empréstimo ativo e encontrado para este livro.</p>
   {% endif %}
 {% endblock %}

@@ -28,7 +28,7 @@
                           text-align: center;">Sem capa</div>
             {% endif %}
           </td>
-          <td>{{ loan.book.title }}</td>
+          <td><a href="{% url 'catalog:book_detail' loan.book.id %}">{{ loan.book.title }}</a></td>
           <td>{{ loan.borrowed_at|date:'d/m/Y H:i' }}</td>
           <td>{{ loan.due_date|date:'d/m/Y' }}</td>
           <td>

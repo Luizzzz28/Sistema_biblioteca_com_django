@@ -10,22 +10,47 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/5.2/ref/settings/
 """
 
+import os  # para ler variáveis de ambiente
 from pathlib import Path
+
+from django.core.exceptions import ImproperlyConfigured
+from dotenv import load_dotenv  # lê o arquivo .env (biblioteca python-dotenv)
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
+# Carrega as variáveis do arquivo .env, se ele existir, para dentro de os.environ.
+# Variáveis que já existem no sistema têm prioridade e não são substituídas.
+load_dotenv(BASE_DIR / ".env")
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-f^^hcnqy1*z=1s^$hc=d-e!vkg%q_26e7e!@ld5v*0+wx!w&uq'
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+# Configurações sensíveis vêm de variáveis de ambiente (definidas no sistema ou no arquivo .env).
+# No seu computador nenhuma precisa ser definida: os valores padrão servem para desenvolvimento.
+# No servidor, elas ficam no arquivo .env, que nunca vai para o GitHub (veja a Aula 7).
 
-ALLOWED_HOSTS = []
+# DJANGO_DEBUG: "True" no desenvolvimento, "False" no servidor.
+# O "or" faz uma variável vazia no .env (ex.: "DJANGO_DEBUG=") valer como não definida.
+DEBUG = (os.environ.get("DJANGO_DEBUG") or "True") == "True"
+
+# Chave secreta usada para assinar sessões, links de redefinição de senha e tokens CSRF
+SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY") or "django-insecure-chave-apenas-para-desenvolvimento"
+if not DEBUG and SECRET_KEY.startswith("django-insecure"):
+    # Impede que o site vá ao ar com a chave de desenvolvimento, que está publicada no GitHub
+    raise ImproperlyConfigured("Defina a variável de ambiente DJANGO_SECRET_KEY.")
+
+# Endereços pelos quais o site pode ser acessado, separados por vírgula (ex.: "maria.pythonanywhere.com").
+# Com DEBUG=True e a lista vazia, o Django aceita localhost e 127.0.0.1.
+ALLOWED_HOSTS = [host for host in os.environ.get("DJANGO_ALLOWED_HOSTS", "").split(",") if host]
+
+# Formulários enviados por HTTPS a partir desses endereços passam pela proteção CSRF
+CSRF_TRUSTED_ORIGINS = [f"https://{host}" for host in ALLOWED_HOSTS]
+
+# Fora do desenvolvimento, os cookies de sessão e de CSRF só trafegam por HTTPS
+SESSION_COOKIE_SECURE = not DEBUG
+CSRF_COOKIE_SECURE = not DEBUG
 
 
 # Application definition
@@ -115,7 +140,9 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/5.2/howto/static-files/
 
-STATIC_URL = 'static/'
+STATIC_URL = 'static/'  # endereço dos arquivos estáticos no navegador: /static/css/style.css
+STATICFILES_DIRS = [BASE_DIR / 'static']  # pasta onde ficam os nossos CSS e JavaScript
+STATIC_ROOT = BASE_DIR / 'staticfiles'  # pasta para onde o collectstatic copia tudo (usada no servidor)
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
@@ -128,3 +155,4 @@ LOGOUT_REDIRECT_URL = 'login'
 
 MEDIA_URL = 'media/'
 MEDIA_ROOT = BASE_DIR / 'media'
+EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'

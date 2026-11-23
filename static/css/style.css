@@ -1,0 +1,658 @@
+/* Variáveis CSS para tema claro (padrão) */
+/* Os Estilos do sistema devem ser carregado por templates/base.html com {% static 'css/style.css' %}. */
+
+/* BASE */
+:root {
+    --bg: #ffffff;
+    --text: #333333;
+    --muted: #666666;
+    --primary: #667eea;
+    --accent: #e0e7ff;
+    --danger: #dc2626;
+    --border: #e5e7eb;
+}
+
+/* Variáveis para tema escuro */
+.theme-dark {
+    --bg: #1a1a1a;
+    --text: #e5e5e5;
+    --muted: #a3a3a3;
+    --primary: #818cf8;
+    --accent: #312e81;
+    --danger: #f87171;
+    --border: #404040;
+}
+
+/* Reset e estilos globais */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    transition: background 0.3s, color 0.3s;
+}
+
+/* Header / Menu */
+header {
+    background: var(--primary);
+    color: white;
+    padding: 1rem 2rem;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+nav h1 {
+    font-size: 1.5rem;
+}
+
+nav ul {
+    list-style: none;
+    display: flex;
+    gap: 1.5rem;
+    align-items: center;
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+    font-weight: 500;
+    transition: opacity 0.2s;
+}
+
+nav a:hover {
+    opacity: 0.8;
+}
+
+/* Botão de tema */
+#theme-toggle {
+    background: rgba(255,255,255,0.2);
+    border: none;
+    color: white;
+    padding: 0.5rem 1rem;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 1.2rem;
+    transition: background 0.2s;
+}
+
+#theme-toggle:hover {
+    background: rgba(255,255,255,0.3);
+}
+
+/* Container principal */
+main {
+    max-width: 1200px;
+    margin: 2rem auto;
+    padding: 0 2rem;
+}
+
+/* Mensagens de feedback */
+.messages {
+    margin-bottom: 1.5rem;
+}
+
+.message {
+    padding: 1rem;
+    border-radius: 6px;
+    margin-bottom: 0.5rem;
+}
+
+.message.success {
+    background: #d1fae5;
+    color: #065f46;
+    border: 1px solid #10b981;
+}
+
+.message.error {
+    background: #fee2e2;
+    color: #991b1b;
+    border: 1px solid #ef4444;
+}
+
+.message.warning {
+    background: #fef3c7;
+    color: #92400e;
+    border: 1px solid #f59e0b;
+}
+
+/* Tabelas */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--bg);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+thead {
+    background: var(--accent);
+}
+
+th, td {
+    padding: 1rem;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+}
+
+th {
+    font-weight: 600;
+    color: var(--text);
+}
+
+tr:hover {
+    background: var(--accent);
+}
+
+/* Botões */
+.btn, button[type="submit"] {
+    background: var(--primary);
+    color: white;
+    padding: 0.5rem 1rem;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    font-weight: 500;
+    transition: transform 0.2s, opacity 0.2s;
+}
+
+.btn:hover, button[type="submit"]:hover {
+    transform: translateY(-2px);
+    opacity: 0.9;
+}
+
+.btn:disabled, button[type="submit"]:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* Classes utilitárias */
+.muted {
+    color: var(--muted);
+}
+
+.danger {
+    color: var(--danger);
+}
+
+/* Formulários inline (para não quebrar layout) */
+form {
+    display: inline;
+}
+
+/* Logout como botão (não como link) */
+form button.logout-btn {
+    background: transparent;
+    border: 1px solid white;
+    padding: 0.5rem 1rem;
+}
+
+form button.logout-btn:hover {
+    background: rgba(255,255,255,0.2);
+    transform: none;
+}
+.row-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+}
+.row-actions .btn {
+    white-space: nowrap;
+}
+
+
+/* LOGIN */
+/* Estilos específicos para a página de login */
+body.login-page {
+    font-family: system-ui, -apple-system, sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 20px;
+}
+
+.login-box {
+    width: 100%;
+    max-width: 400px;
+    padding: 40px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+}
+
+.login-box h1 {
+    margin-bottom: 30px;
+    color: #333;
+    text-align: center;
+}
+
+.login-box form {
+    display: block;
+}
+
+.login-box .form-group {
+    margin-bottom: 20px;
+}
+
+.login-box label {
+    display: block;
+    margin-bottom: 8px;
+    color: #555;
+    font-weight: 500;
+}
+
+.login-box input {
+    width: 100%;
+    padding: 12px;
+    border: 2px solid #e0e0e0;
+    border-radius: 6px;
+    font-size: 16px;
+    transition: border-color 0.3s;
+}
+
+.login-box input:focus {
+    outline: none;
+    border-color: #667eea;
+}
+
+.login-box button[type="submit"] {
+    width: 100%;
+    padding: 12px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.2s;
+}
+
+.login-box button[type="submit"]:hover {
+    transform: translateY(-2px);
+}
+
+.login-box .error {
+    margin-bottom: 20px;
+    padding: 12px;
+    background: #fee;
+    border: 1px solid #fcc;
+    color: #c33;
+}
+
+.login-box .spacer {
+    display: inline-block;
+    width: 60px;
+}
+
+
+/* REDEFINIR SENHA */
+/*Seção 1 - Informar e-mail para redefinir senha*/
+body.password-reset-page {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+body.password-reset-page header {
+    display: none;
+}
+
+body.password-reset-page main {
+    max-width: none;
+    min-height: 100vh;
+    margin: 0;
+    padding: 20px;
+    display: grid;
+    place-items: center;
+}
+
+.password-reset-page .reset-page {
+    display: grid;
+    place-items: center;
+    width: 100%;
+}
+
+.password-reset-page .reset-card {
+    width: 100%;
+    max-width: 400px;
+    padding: 40px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+}
+
+.password-reset-page .reset-card h1 {
+    margin-bottom: 20px;
+    color: #333;
+    text-align: center;
+}
+
+.password-reset-page .reset-card .description {
+    margin-bottom: 20px;
+    color: #555;
+}
+
+.password-reset-page .reset-card form {
+    display: block;
+}
+
+.password-reset-page .reset-card form p {
+    margin-bottom: 16px;
+}
+
+.password-reset-page .reset-card label {
+    display: block;
+    margin-bottom: 6px;
+    color: #555;
+    font-weight: 500;
+}
+
+.password-reset-page .reset-card input:not([type="checkbox"]) {
+    width: 100%;
+    padding: 12px;
+    border: 2px solid #e0e0e0;
+    border-radius: 6px;
+    font-size: 16px;
+}
+
+.password-reset-page .reset-card input:focus {
+    outline: none;
+    border-color: #667eea;
+}
+
+.password-reset-page .reset-card button[type="submit"] {
+    width: 100%;
+    margin-top: 8px;
+    padding: 12px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    font-size: 16px;
+    font-weight: 600;
+}
+
+
+/*Seção 2 - Exibir mensagem de e-mail enviado*/
+.password-reset-page .done-page {
+    display: grid;
+    place-items: center;
+    width: 100%;
+}
+
+.password-reset-page .done-card {
+    width: 100%;
+    max-width: 400px;
+    padding: 40px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+}
+
+.password-reset-page .done-card h1 {
+    margin-bottom: 20px;
+    color: #333;
+    text-align: center;
+}
+
+.password-reset-page .done-card p {
+    margin-bottom: 16px;
+    color: #555;
+}
+
+.password-reset-page .done-card .muted {
+    color: #666;
+    font-size: 0.9rem;
+}
+
+
+/*Seção 3 - Criar e confirmar nova senha*/
+.password-reset-page .confirm-page {
+    display: grid;
+    place-items: center;
+    width: 100%;
+}
+
+.password-reset-page .confirm-card {
+    width: 100%;
+    max-width: 400px;
+    padding: 40px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+}
+
+.password-reset-page .confirm-card h1 {
+    margin-bottom: 20px;
+    color: #333;
+    text-align: center;
+}
+
+.password-reset-page .confirm-card p {
+    margin-bottom: 16px;
+    color: #555;
+}
+
+.password-reset-page .confirm-card form {
+    display: block;
+}
+
+.password-reset-page .confirm-card form p {
+    margin-bottom: 16px;
+}
+
+.password-reset-page .confirm-card label {
+    display: block;
+    margin-bottom: 6px;
+    color: #555;
+    font-weight: 500;
+}
+
+.password-reset-page .confirm-card input:not([type="checkbox"]) {
+    width: 100%;
+    padding: 12px;
+    border: 2px solid #e0e0e0;
+    border-radius: 6px;
+    font-size: 16px;
+}
+
+.password-reset-page .confirm-card input:focus {
+    outline: none;
+    border-color: #667eea;
+}
+
+.password-reset-page .confirm-card .helptext {
+    display: block;
+    margin-top: 4px;
+    color: #666;
+    font-size: 0.85rem;
+}
+
+.password-reset-page .confirm-card .errorlist {
+    margin-bottom: 8px;
+    color: #c33;
+}
+
+.password-reset-page .confirm-card button[type="submit"] {
+    width: 100%;
+    margin-top: 8px;
+    padding: 12px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    font-size: 16px;
+    font-weight: 600;
+}
+
+
+/*Seção 4 - Mensagem de senha alterada com sucesso*/
+.password-reset-page .complete-page {
+    display: grid;
+    place-items: center;
+    width: 100%;
+}
+
+.password-reset-page .complete-card {
+    width: 100%;
+    max-width: 400px;
+    padding: 40px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+}
+
+.password-reset-page .complete-card h1 {
+    margin-bottom: 20px;
+    color: #333;
+    text-align: center;
+}
+
+.password-reset-page .complete-card p {
+    margin-bottom: 20px;
+    color: #555;
+    text-align: center;
+}
+
+.password-reset-page .complete-card a {
+    display: inline-block;
+    padding: 12px 20px;
+    border-radius: 6px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.password-reset-page .complete-card a:hover {
+    opacity: 0.9;
+}
+
+
+/* CRIAR CONTA */
+body.signup-screen {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+body.signup-screen header {
+    display: none;
+}
+body.signup-screen main {
+    max-width: none;
+    min-height: 100vh;
+    margin: 0;
+    padding: 20px;
+    display: grid;
+    place-items: center;
+}
+
+.signup-screen .signup-page {
+    width: 100%;
+    min-height: 0;
+    padding: 0;
+    background: transparent;
+    display: grid;
+    place-items: center;
+}
+.signup-screen .signup-card {
+    width: 100%;
+    max-width: 400px;
+    padding: 40px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+}
+.signup-screen .signup-card h1 {
+    margin-bottom: 24px;
+    color: #333;
+    text-align: center;
+}
+
+/* O base.html deixa formulários inline; aqui o formulário precisa ocupar a caixa. */
+.signup-screen .signup-card form {
+    display: block;
+}
+.signup-screen .signup-card form p {
+    margin-bottom: 16px;
+}
+.signup-screen .signup-card label {
+    display: block;
+    margin-bottom: 6px;
+    color: #555;
+    font-weight: 500;
+}
+.signup-screen .signup-card input:not([type="checkbox"]) {
+    width: 100%;
+    padding: 12px;
+    border: 2px solid #e0e0e0;
+    border-radius: 6px;
+    font-size: 16px;
+}
+.signup-screen .signup-card input:focus {
+    outline: none;
+    border-color: #667eea;
+}
+.signup-screen .signup-card .helptext {
+    display: block;
+    margin-top: 4px;
+    color: #666;
+    font-size: 0.85rem;
+}
+.signup-screen .signup-card .errorlist {
+    margin-bottom: 8px;
+    color: #c33;
+}
+.signup-screen .signup-card button[type="submit"] {
+    width: 100%;
+    margin-top: 8px;
+    padding: 12px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    font-size: 16px;
+    font-weight: 600;
+}
+.signup-screen .signup-card .muted {
+    margin-top: 20px;
+    text-align: center;
+}
+
+
+/* LISTA DE LIVROS */
+.book-list-page .pagination {
+    width: 100%;
+    box-sizing: border-box;
+    min-height: 56px;
+    padding: 0.75rem 1rem;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    column-gap: 12px;
+    align-items: center;
+    background: var(--accent);
+    border-top: 1px solid var(--border);
+    border-radius: 0 0 8px 8px;
+}
+.book-list-page .pagination .previous {
+    grid-column: 1;
+    justify-self: end;
+}
+
+.book-list-page .pagination .page-number {
+    grid-column: 2;
+    color: var(--text);
+    text-align: center;
+    font-weight: bold;
+    font-family: Arial, Helvetica, sans-serif
+}
+.book-list-page .pagination .next {
+    grid-column: 3;
+    justify-self: start;
+}
