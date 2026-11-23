@@ -8,6 +8,7 @@
       {% csrf_token %}
       {# Desenha a nota (botões de rádio) e o comentário, com as mensagens de erro #}
       {{ form.as_p }}
+      <br>
       <div class="actions">
         <button class="btn btn-primary" type="submit">Salvar</button>
         <a class="btn" href="{% url 'catalog:book_detail' book.id %}">Cancelar</a>

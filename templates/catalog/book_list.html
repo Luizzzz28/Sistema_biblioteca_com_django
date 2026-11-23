@@ -1,38 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Livros · Biblioteca{% endblock %}
+{% block body_class %}book-list-page{% endblock %}
 {% block content %}
-<style>
-    .pagination {
-        width: 100%;
-        box-sizing: border-box;
-        min-height: 56px;
-        padding: 0.75rem 1rem;
-        display: grid;
-        grid-template-columns: 1fr auto 1fr;
-        column-gap: 12px;
-        align-items: center;
-        background: var(--accent);
-        border-top: 1px solid var(--border);
-        border-radius: 0 0 8px 8px;
-    }
-    .pagination .previous {
-      grid-column: 1;
-      justify-self: end;
-    }
-    
-    .pagination .page-number {
-      grid-column: 2;
-      color: var(--text);
-      text-align: center;
-      font-weight: bold;
-      font-family: Arial, Helvetica, sans-serif
-    }
-    .pagination .next {
-      grid-column: 3;
-      justify-self: start;
-    }
-
-</style>
 
   <h1>Acervos e Livros Disponíveis</h1>
 
@@ -119,7 +88,10 @@
                 {% if book.image %}
                   <img src="{{ book.image.url }}" alt="Capa de {{ book.title }}" style="width: 90px; height: 100px; background: var(--accent); box-shadow: 0 2px 8px rgba(0,0,0,0.2)">
                 {% else %}
-                  <div class="cover">sem capa</div>
+                  <div class="cover" style="width: 50px; height: 75px; background: var(--accent); 
+                          border-radius: 4px; display: flex; align-items: center; 
+                          justify-content: center; color: var(--bg); font-size: 10px; 
+                          text-align: center;">sem capa</div>
                 {% endif %}
               </td>
               {# O idioma só aparece quando não é português #}

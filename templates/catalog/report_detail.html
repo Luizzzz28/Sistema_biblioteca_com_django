@@ -6,7 +6,8 @@
 
   <div class="actions">
     {# length conta os itens de uma lista #}
-    <span class="muted">{{ rows|length }} linha(s)</span>
+    <br>
+    <span class="muted">Há {{ rows|length }} linha(s)</span>
     <span class="spacer"></span>
     <a class="btn" href="{% url 'catalog:report_export' slug 'csv' %}">Baixar CSV</a>
     <a class="btn" href="{% url 'catalog:report_export' slug 'xlsx' %}">Baixar Excel</a>

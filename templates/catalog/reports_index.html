@@ -3,12 +3,12 @@
 {% block content %}
   <h1>Relatórios</h1>
   <p class="muted">Escolha um relatório para ver na tela ou baixar em CSV, Excel ou PDF.</p>
-  <br>
-
+  
   {# reports é a lista de pares (slug, título) montada na view a partir do dicionário REPORTS #}
   {% for slug, title in reports %}
+  <br>
     <div class="card actions" style="margin-top: 0;">
-      <a href="{% url 'catalog:report_detail' slug %}"><strong>{{ title }}</strong></a>
+      ● <a href="{% url 'catalog:report_detail' slug %}"><strong>{{ title }}</strong></a>
       <span class="spacer"></span>
       {# A rota report_export recebe dois parâmetros: o relatório e o formato #}
       <a class="btn" href="{% url 'catalog:report_export' slug 'csv' %}">CSV</a>
