@@ -1,10 +1,18 @@
 from datetime import timedelta
 from django.contrib.auth import get_user_model
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 from django.contrib.auth.models import User
 from django.core import mail  # caixa de saída de e-mails usada nos testes
+
+#Para testar o comando importar_capas
+import tempfile
+from pathlib import Path
+
+from django.core.files import File
+from django.core.management import call_command, CommandError
+from PIL import Image
 
 from .models import Book, Category, Loan, Review, SearchQuery
 
@@ -384,3 +392,86 @@ class ReportTests(TestCase):
         self.client.force_login(self.equipe)
         response = self.client.get(reverse("catalog:report_detail", args=["nao-existe"]))
         self.assertEqual(response.status_code, 404)
+
+
+class DeployTests(TestCase):
+    """Testes da Aula 7: arquivos estáticos e funcionamento com DEBUG desligado."""
+
+    def setUp(self):
+        self.user = User.objects.create_user("maria", password="senha-forte-123")
+        self.book = Book.objects.create(title="Dom Casmurro", author="Machado de Assis", isbn="1111111111111")
+        self.client.force_login(self.user)
+
+    def test_css_e_js_vem_de_arquivos_estaticos(self):
+        response = self.client.get(reverse("catalog:book_list"))
+        self.assertContains(response, "/static/css/style.css")
+        self.assertContains(response, "/static/js/theme.js")
+
+    @override_settings(DEBUG=False, ALLOWED_HOSTS=["testserver"])
+    def test_paginas_funcionam_com_debug_desligado(self):
+        # Simula o servidor: DEBUG=False e apenas o endereço permitido
+        for url in [reverse("catalog:book_list"), reverse("catalog:book_detail", args=[self.book.id]),
+                    reverse("catalog:my_loans")]:
+            with self.subTest(url=url):
+                self.assertEqual(self.client.get(url).status_code, 200)
+
+    @override_settings(DEBUG=False, ALLOWED_HOSTS=["testserver"])
+    def test_endereco_inexistente_da_404_sem_detalhes(self):
+        response = self.client.get("/pagina-que-nao-existe/")
+        self.assertEqual(response.status_code, 404)
+        self.assertNotContains(response, "Using the URLconf", status_code=404)  # sem a página técnica do DEBUG
+
+
+class ImportarCapasCommandTests(TestCase):
+    '''Testes para o comando de gerenciamento importar_capas.'''
+    def setUp(self):
+        pasta_imagens = tempfile.TemporaryDirectory()
+        pasta_media = tempfile.TemporaryDirectory()
+        self.addCleanup(pasta_imagens.cleanup)
+        self.addCleanup(pasta_media.cleanup)
+        self.pasta_imagens = Path(pasta_imagens.name)
+        self.media_override = override_settings(MEDIA_ROOT=pasta_media.name)
+        self.media_override.enable()
+        self.addCleanup(self.media_override.disable)
+
+    def criar_imagem(self, caminho):
+        Image.new("RGB", (2, 2), color="red").save(caminho)
+
+    def criar_livro(self, isbn="9780000000001"):
+        return Book.objects.create(
+            title="Livro de teste",
+            author="Autora de teste",
+            isbn=isbn,
+        )
+
+    def test_importa_imagem_usando_isbn_do_nome_do_arquivo(self):
+        livro = self.criar_livro()
+        arquivo = self.pasta_imagens / f"{livro.isbn}.png"
+        self.criar_imagem(arquivo)
+
+        call_command("importar_capas", str(self.pasta_imagens))
+
+        livro.refresh_from_db()
+        self.assertEqual(livro.image.name, f"book_covers/{livro.isbn}.png")
+        self.assertTrue(livro.image.storage.exists(livro.image.name))
+
+    def test_nao_substitui_capa_que_ja_existe(self):
+        livro = self.criar_livro()
+        capa_antiga = self.pasta_imagens / "capa-antiga.png"
+        self.criar_imagem(capa_antiga)
+        with capa_antiga.open("rb") as arquivo:
+            livro.image.save("capa-antiga.png", File(arquivo), save=True)
+        nome_original = livro.image.name
+
+        nova_capa = self.pasta_imagens / f"{livro.isbn}.jpg"
+        self.criar_imagem(nova_capa)
+        call_command("importar_capas", str(self.pasta_imagens))
+
+        livro.refresh_from_db()
+        self.assertEqual(livro.image.name, nome_original)
+
+    def test_pasta_inexistente_gera_erro_claro(self):
+        pasta_inexistente = self.pasta_imagens / "nao-existe"
+
+        with self.assertRaisesMessage(CommandError, "A pasta não existe"):
+            call_command("importar_capas", str(pasta_inexistente))

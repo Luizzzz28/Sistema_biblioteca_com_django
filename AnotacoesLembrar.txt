@@ -1,7 +1,7 @@
 Criar e Ativar um ambiente virtual Python:
     Criar - python -m venv .venv
     Ativar - .venv\Scripts\Activate.ps1
-    "OBS: .venv é o nome do ambiente"
+    *OBS: .venv é o nome do ambiente
 
     Em caso de falha na ativação:
     Executar - Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned
@@ -18,3 +18,7 @@ Link para acessar o site e servidor da biblioteca Django:
     http://127.0.0.1:8000/
 
 Extensão do VScode para visualização do Banco de Dados: !!! SQLite Viewer !!!
+
+Para importar mais capas usando o comando do arquivo "importar_capas.py" e com o caminho do gerenciador de arquivos do Windows:
+    python manage.py importar_capas "C:\Users\luizf\OneDrive\Imagens\capas_livros"
+    *OBS: C:\Users\luizf\OneDrive\Imagens\capas_livros é o caminho para as imagens das capas
