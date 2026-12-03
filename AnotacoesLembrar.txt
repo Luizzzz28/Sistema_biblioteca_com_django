@@ -17,6 +17,14 @@ Instalar dependências do requirements.txt no Python:
 Link para acessar o site e servidor da biblioteca Django:
     http://127.0.0.1:8000/
 
+Para criar e migrar dados do Banco de Dados SQLite (db.sqlite3):
+    python manage.py migrate
+    python manage.py makemigrations
+
+Para popular os dados do banco:
+    python manage.py popular_acervo
+    python manage.py importar_capas
+
 Extensão do VScode para visualização do Banco de Dados: !!! SQLite Viewer !!!
 
 Para importar mais capas usando o comando do arquivo "importar_capas.py" e com o caminho do gerenciador de arquivos do Windows:
