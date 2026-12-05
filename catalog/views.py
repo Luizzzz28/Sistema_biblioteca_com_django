@@ -1,4 +1,3 @@
-from datetime import timedelta  # representa um intervalo de tempo (ex.: 14 dias)
 from functools import wraps  # ajuda a escrever decorators
 
 from django.contrib import messages  # mensagens de retorno ("Empréstimo feito!")
@@ -16,8 +15,8 @@ from .exporters import EXPORTERS  # funções que geram CSV, Excel e PDF
 from .forms import ReviewForm, SignUpForm
 from .models import Book, Category, Loan, SearchQuery, Review
 from .reports import REPORTS  # os relatórios da equipe
+from . import services  # regras de empréstimo, compartilhadas com a API (Aula 8)
 
-LOAN_DAYS = 14  # prazo padrão de empréstimo, em dias
 BOOKS_PER_PAGE = 10  # quantos livros aparecem por página
 
 # Opções de ordenação: valor que vai na URL -> (texto exibido, campos do order_by).
@@ -192,21 +191,14 @@ def borrow_book(request, book_id):
     # Busca o livro pelo id; se não existir, responde 404 (página não encontrada)
     book = get_object_or_404(Book, pk=book_id)
 
-    # Regra 1: precisa haver cópia disponível
-    if book.copies_available == 0:
-        messages.error(request, f"Não há cópias disponíveis de “{book.title}”.")
+    # As regras ficam em services.py (Aula 8): a API usa exatamente as mesmas
+    try:
+        loan = services.borrow_book(book, request.user)
+    except services.LoanError as error:
+        messages.error(request, str(error))  # a mensagem da regra que impediu o empréstimo
         return redirect("catalog:book_list")
 
-    # Regra 2: a pessoa não pode estar com este mesmo livro ainda sem devolver
-    already_has = book.loans.filter(user=request.user, returned_at__isnull=True).exists()
-    if already_has:
-        messages.warning(request, f"Você já está com “{book.title}”.")
-        return redirect("catalog:book_list")
-
-    # Tudo certo: calcula o prazo e cria o empréstimo
-    due_date = timezone.localdate() + timedelta(days=LOAN_DAYS)
-    Loan.objects.create(book=book, user=request.user, due_date=due_date)
-    messages.success(request, f"Empréstimo feito! Devolva “{book.title}” até {due_date:%d/%m/%Y}.")
+    messages.success(request, f"Empréstimo feito! Devolva “{book.title}” até {loan.due_date:%d/%m/%Y}.")
     # Depois de um POST, sempre redirecionamos (padrão Post/Redirect/Get)
     return redirect("catalog:my_loans")
 

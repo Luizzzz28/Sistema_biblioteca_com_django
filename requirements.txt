@@ -6,3 +6,8 @@ reportlab #Dependência que gera arquivos PDF
 python-dotenv 
     #Dependência que carrega variáveis de ambiente a partir de um arquivo de texto (.env) 
     #diretamente para dentro da aplicação Python
+
+#--API--
+djangorestframework #Dependência que fornece uma API REST para o Django
+drf-spectacular #Dependência que gera documentação automática para a API REST (OpenAPI/Swagger)
+requests #Dependência que facilita o consumo de APIs REST, específico para fazer pedidos HTTP

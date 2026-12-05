@@ -62,7 +62,10 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-    'catalog',
+    'catalog', # o nosso app: sem esta linha o Django ignora models, templates e migrações dele
+    'rest_framework',  # Django REST Framework: a API (Aula 8)
+    'rest_framework.authtoken',  # tokens de acesso à API
+    'drf_spectacular',  # documentação automática da API (/api/docs/)
 ]
 
 MIDDLEWARE = [
@@ -156,3 +159,27 @@ LOGOUT_REDIRECT_URL = 'login'
 MEDIA_URL = 'media/'
 MEDIA_ROOT = BASE_DIR / 'media'
 EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
+
+# ---------- API REST (Aula 8) ----------
+REST_FRAMEWORK = {
+    # Como a API descobre quem está fazendo o pedido:
+    # 1) pelo token enviado no cabeçalho "Authorization: Token ..." (programas, aplicativos)
+    # 2) pela sessão de login do site (útil para testar a API no navegador)
+    "DEFAULT_AUTHENTICATION_CLASSES": [
+        "rest_framework.authentication.TokenAuthentication",
+        "rest_framework.authentication.SessionAuthentication",
+    ],
+    # Seguro por padrão: todo endpoint exige login, a não ser que a view libere
+    "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsAuthenticated"],
+    # Listas longas voltam em páginas de 10 itens: /api/livros/?page=2
+    "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
+    "PAGE_SIZE": 10,
+    # Quem gera a descrição da API para a documentação automática
+    "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
+}
+
+SPECTACULAR_SETTINGS = {
+    "TITLE": "API da Biblioteca",
+    "DESCRIPTION": "API REST do sistema de biblioteca: acervo, categorias e empréstimos.",
+    "VERSION": "1.0.0",
+}

@@ -3,6 +3,7 @@ from django.contrib.auth import get_user_model
 from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
+from rest_framework.test import APIClient, APITestCase  # testes da API (Aula 8)
 from django.contrib.auth.models import User
 from django.core import mail  # caixa de saída de e-mails usada nos testes
 
@@ -420,6 +421,150 @@ class DeployTests(TestCase):
         response = self.client.get("/pagina-que-nao-existe/")
         self.assertEqual(response.status_code, 404)
         self.assertNotContains(response, "Using the URLconf", status_code=404)  # sem a página técnica do DEBUG
+
+
+class ApiTests(APITestCase):
+    """Testes da Aula 8: a API REST.
+
+    APITestCase é o TestCase do DRF: o self.client entende JSON e autenticação por token.
+    """
+
+    def setUp(self):
+        self.maria = User.objects.create_user("maria", password="senha-forte-123")
+        self.joao = User.objects.create_user("joao", password="senha-forte-123")
+        self.equipe = User.objects.create_user("bibliotecaria", password="senha-forte-123", is_staff=True)
+        self.romance = Category.objects.create(name="Romance")
+        self.book = Book.objects.create(title="Dom Casmurro", author="Machado de Assis", isbn="1111111111111",
+                                        copies_total=1, category=self.romance)
+        Book.objects.create(title="Vidas Secas", author="Graciliano Ramos", isbn="2222222222222")
+
+    # ---------- leitura pública ----------
+
+    def test_lista_de_livros_e_publica_e_paginada(self):
+        response = self.client.get("/api/livros/")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data["count"], 2)  # a paginação devolve o total...
+        self.assertEqual(len(response.data["results"]), 2)  # ...e os itens da página em "results"
+
+    def test_busca_na_api_usa_os_filtros_do_acervo(self):
+        response = self.client.get("/api/livros/", {"q": "machado"})
+        titulos = [livro["title"] for livro in response.data["results"]]
+        self.assertEqual(titulos, ["Dom Casmurro"])
+
+    def test_detalhe_do_livro(self):
+        response = self.client.get(f"/api/livros/{self.book.id}/")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data["category_name"], "Romance")
+        self.assertEqual(response.data["available"], 1)
+
+    def test_livro_inexistente_da_404(self):
+        response = self.client.get("/api/livros/9999/")
+        self.assertEqual(response.status_code, 404)
+
+    # ---------- escrita: só a equipe ----------
+
+    def test_visitante_nao_cadastra_livro(self):
+        response = self.client.post("/api/livros/", {"title": "Novo", "author": "A", "isbn": "3333333333333"})
+        self.assertEqual(response.status_code, 401)  # 401: não informou quem é
+
+    def test_leitor_nao_cadastra_livro(self):
+        self.client.force_authenticate(self.maria)
+        response = self.client.post("/api/livros/", {"title": "Novo", "author": "A", "isbn": "3333333333333"})
+        self.assertEqual(response.status_code, 403)  # 403: sabe quem é, mas não tem permissão
+
+    def test_equipe_cadastra_altera_e_apaga_livro(self):
+        self.client.force_authenticate(self.equipe)
+        response = self.client.post("/api/livros/", {"title": "Iracema", "author": "José de Alencar",
+                                                     "isbn": "3333333333333", "copies_total": 2}, format="json")
+        self.assertEqual(response.status_code, 201)
+        novo_id = response.data["id"]
+        self.assertEqual(response.data["available"], 2)
+
+        response = self.client.patch(f"/api/livros/{novo_id}/", {"copies_total": 4}, format="json")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(Book.objects.get(pk=novo_id).copies_total, 4)
+
+        response = self.client.delete(f"/api/livros/{novo_id}/")
+        self.assertEqual(response.status_code, 204)  # 204: apagado, resposta sem conteúdo
+        self.assertFalse(Book.objects.filter(pk=novo_id).exists())
+
+    def test_isbn_repetido_da_400(self):
+        self.client.force_authenticate(self.equipe)
+        response = self.client.post("/api/livros/", {"title": "X", "author": "Y", "isbn": "1111111111111"},
+                                    format="json")
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("isbn", response.data)  # a resposta diz qual campo está errado
+
+    def test_nao_apaga_livro_com_historico(self):
+        make_loan(self.book, self.maria)
+        self.client.force_authenticate(self.equipe)
+        response = self.client.delete(f"/api/livros/{self.book.id}/")
+        self.assertEqual(response.status_code, 409)
+        self.assertTrue(Book.objects.filter(pk=self.book.id).exists())
+
+    # ---------- empréstimos ----------
+
+    def test_emprestar_pela_api(self):
+        self.client.force_authenticate(self.maria)
+        response = self.client.post(f"/api/livros/{self.book.id}/emprestar/")
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(response.data["book_title"], "Dom Casmurro")
+        self.assertTrue(Loan.objects.filter(user=self.maria, book=self.book).exists())
+
+    def test_emprestar_sem_copias_da_409(self):
+        make_loan(self.book, self.joao)  # a única cópia
+        self.client.force_authenticate(self.maria)
+        response = self.client.post(f"/api/livros/{self.book.id}/emprestar/")
+        self.assertEqual(response.status_code, 409)
+        self.assertIn("Não há cópias", response.data["detail"])
+
+    def test_emprestar_exige_autenticacao(self):
+        response = self.client.post(f"/api/livros/{self.book.id}/emprestar/")
+        self.assertEqual(response.status_code, 401)
+
+    def test_cada_um_ve_so_os_proprios_emprestimos(self):
+        make_loan(self.book, self.maria)
+        make_loan(Book.objects.get(isbn="2222222222222"), self.joao)
+        self.client.force_authenticate(self.maria)
+        response = self.client.get("/api/emprestimos/")
+        self.assertEqual([e["book_title"] for e in response.data["results"]], ["Dom Casmurro"])
+
+    def test_devolver_pela_api(self):
+        loan = make_loan(self.book, self.maria)
+        self.client.force_authenticate(self.maria)
+        response = self.client.post(f"/api/emprestimos/{loan.id}/devolver/")
+        self.assertEqual(response.status_code, 200)
+        self.assertIsNotNone(response.data["returned_at"])
+
+    def test_nao_devolve_emprestimo_de_outra_pessoa(self):
+        loan = make_loan(self.book, self.joao)
+        self.client.force_authenticate(self.maria)
+        response = self.client.post(f"/api/emprestimos/{loan.id}/devolver/")
+        self.assertEqual(response.status_code, 404)
+
+    # ---------- token e documentação ----------
+
+    def test_token_permite_usar_a_api(self):
+        response = self.client.post("/api/token/", {"username": "maria", "password": "senha-forte-123"})
+        self.assertEqual(response.status_code, 200)
+        token = response.data["token"]
+        # Um cliente novo, sem sessão: só o token no cabeçalho Authorization
+        cliente = APIClient()
+        cliente.credentials(HTTP_AUTHORIZATION=f"Token {token}")
+        self.assertEqual(cliente.get("/api/emprestimos/").status_code, 200)
+
+    def test_senha_errada_nao_gera_token(self):
+        response = self.client.post("/api/token/", {"username": "maria", "password": "errada"})
+        self.assertEqual(response.status_code, 400)
+
+    def test_pagina_inicial_da_api_e_publica(self):
+        response = self.client.get("/api/")
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("livros", response.data)  # links para os recursos
+
+    def test_documentacao_da_api(self):
+        self.assertEqual(self.client.get("/api/docs/").status_code, 200)
+        self.assertEqual(self.client.get("/api/schema/").status_code, 200)
 
 
 class ImportarCapasCommandTests(TestCase):

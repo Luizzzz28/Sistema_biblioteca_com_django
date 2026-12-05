@@ -19,6 +19,9 @@ urlpatterns = [
     path('reset/<uidb64>/<token>/', auth_views.PasswordResetConfirmView.as_view(), name='password_reset_confirm',),
     path('reset/done/', auth_views.PasswordResetCompleteView.as_view(), name='password_reset_complete',),
 
+    # API REST (Aula 8): todos os endereços começam com /api/
+    path("api/", include("catalog.api_urls")),
+
     # App catalog (raiz do site)
     path('', include('catalog.urls', namespace='catalog')),
     
