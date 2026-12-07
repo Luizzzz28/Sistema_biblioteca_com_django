@@ -1,0 +1,16 @@
+# Ferramentas usadas só no desenvolvimento (não são instaladas no servidor)
+-r requirements.txt
+ruff 
+coverage
+
+# ruff e o coverage são usados só por quem desenvolve: o servidor não precisa deles.
+# Por isso ficam num arquivo separado.
+
+#ruff: ferramenta de linting (Verificador), responsável por apontar erros prováveis e desvios das 
+    # convenções, e reescrever o código num estilo único, sem mudar o que ele faz (Formatador), afim 
+    # de manter o código limpo e consistente (expecífico para Qualidade e Formatação do código)
+    #Ex: "os" foi importado e nunca usado
+
+#coverage: ferramenta de cobertura de testes, responsável por medir quais linhas do código foram 
+        # realmente executadas pelos testes. Uma cobertura de 90% significa que 10% das linhas nunca 
+        # rodaram durante os testes: se houver um erro nelas, os testes não vão avisar.

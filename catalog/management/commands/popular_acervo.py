@@ -31,7 +31,15 @@ LIVROS = [
     ("Harry Potter e a Pedra Filosofal", "J. K. Rowling", "Infantojuvenil", 1997, "Português", 3, "Rocco"),
     ("O Hobbit", "J. R. R. Tolkien", "Infantojuvenil", 1937, "Português", 2, "Martins Fontes"),
     ("Le Petit Prince", "Antoine de Saint-Exupéry", "Infantojuvenil", 1943, "Francês", 1, "Gallimard"),
-    ("O Senhor dos Anéis - A Sociedade do Anel", "J. R. R. Tolkien", "Fantasia", 1954, "Português", 2, "Martins Fontes"),
+    (
+        "O Senhor dos Anéis - A Sociedade do Anel",
+        "J. R. R. Tolkien",
+        "Fantasia",
+        1954,
+        "Português",
+        2,
+        "Martins Fontes",
+    ),
     ("Jogos Vorazes", "Suzanne Collins", "Aventura", 2008, "Português", 3, "Rocco"),
     ("O Código Da Vinci", "Dan Brown", "Suspense", 2003, "Português", 2, "Sextante"),
 ]

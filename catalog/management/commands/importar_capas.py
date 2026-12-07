@@ -1,11 +1,10 @@
 from pathlib import Path
 
-from PIL import Image, UnidentifiedImageError
 from django.core.files import File
 from django.core.management.base import BaseCommand, CommandError
+from PIL import Image, UnidentifiedImageError
 
 from catalog.models import Book
-
 
 IMAGE_EXTENSIONS = {".bmp", ".gif", ".jpeg", ".jpg", ".png", ".tif", ".tiff", ".webp"}
 
@@ -23,7 +22,7 @@ class Command(BaseCommand):
     def handle(self, *args, **options):
         diretorio = options["diretorio"]
         if not diretorio.is_dir():
-            #Se a pasta não existir ou não for um diretório, lança um erro de comando
+            # Se a pasta não existir ou não for um diretório, lança um erro de comando
             raise CommandError(f"A pasta não existe ou não é um diretório: {diretorio}")
 
         arquivos = sorted(
@@ -32,7 +31,7 @@ class Command(BaseCommand):
             if arquivo.is_file() and arquivo.suffix.lower() in IMAGE_EXTENSIONS
         )
         if not arquivos:
-            #Se não houver arquivos de imagem compatíveis, exibe um aviso e encerra o comando
+            # Se não houver arquivos de imagem compatíveis, exibe um aviso e encerra o comando
             self.stdout.write(self.style.WARNING("Nenhuma imagem compatível foi encontrada na pasta."))
             return
 
@@ -42,14 +41,14 @@ class Command(BaseCommand):
         for caminho in arquivos:
             livro = Book.objects.filter(isbn=caminho.stem).first()
             if livro is None:
-                #Exibe um aviso se não houver livro correspondente ao ISBN e ignora o arquivo
+                # Exibe um aviso se não houver livro correspondente ao ISBN e ignora o arquivo
                 self.stderr.write(self.style.WARNING(f"ISBN não encontrado para: {caminho.name}"))
                 ignoradas += 1
                 continue
 
             if livro.image:
                 self.stderr.write(
-                    #Exibe um aviso se o livro já tiver uma capa e ignora o arquivo
+                    # Exibe um aviso se o livro já tiver uma capa e ignora o arquivo
                     self.style.WARNING(f"O livro já tem capa; arquivo ignorado: {caminho.name}")
                 )
                 ignoradas += 1
@@ -60,7 +59,7 @@ class Command(BaseCommand):
                     with Image.open(arquivo) as imagem:
                         imagem.verify()
             except (OSError, UnidentifiedImageError, ValueError) as erro:
-                #Exibe um aviso se o arquivo não for uma imagem válida e ignora o arquivo
+                # Exibe um aviso se o arquivo não for uma imagem válida e ignora o arquivo
                 self.stderr.write(self.style.WARNING(f"Imagem inválida ({caminho.name}): {erro}"))
                 ignoradas += 1
                 continue
@@ -68,14 +67,13 @@ class Command(BaseCommand):
             with caminho.open("rb") as arquivo:
                 livro.image.save(caminho.name, File(arquivo), save=True)
 
-            #Exibe uma mensagem de sucesso para cada capa importada
+            # Exibe uma mensagem de sucesso para cada capa importada
             self.stdout.write(f"Capa importada: {livro.title} ({livro.isbn})")
             importadas += 1
 
         self.stdout.write(
             self.style.SUCCESS(
-                #Exibe um resumo da importação ao final do processo
-                f"Importação concluída: {importadas} capa(s) importada(s); "
-                f"{ignoradas} arquivo(s) ignorado(s)."
+                # Exibe um resumo da importação ao final do processo
+                f"Importação concluída: {importadas} capa(s) importada(s); {ignoradas} arquivo(s) ignorado(s)."
             )
         )

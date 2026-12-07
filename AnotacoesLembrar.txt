@@ -9,10 +9,13 @@ Criar e Ativar um ambiente virtual Python:
 Clonar uma Branch específica do Github no Terminal:
     git clone -b <nome-da-branch> --single-branch <url-do-repositorio>
     No nosso caso:
-    git clone -b progresso-parte-2 --single-branch https://github.com/Luizzzz28/git-github.com-Luizzzz28-Sistema_biblioteca_com_django.git
+    git clone -b progresso-parte-2 --single-branch https://github.com/Luizzzz28/Sistema_biblioteca_com_django.git
 
 Instalar dependências do requirements.txt no Python:
     pip install -r requirements.txt
+
+Instalar ferramentas para Qualidade do código e Cobertura de testes (ruff e coverage)
+    pip install -r requirements-dev.txt
 
 Link para acessar o site e servidor da biblioteca Django:
     http://127.0.0.1:8000/
@@ -25,8 +28,19 @@ Para popular os dados do banco:
     python manage.py popular_acervo
     python manage.py importar_capas
 
-Extensão do VScode para visualização do Banco de Dados: !!! SQLite Viewer !!!
+Extensão do VScode para visualização do Banco de Dados SQLite: !!! SQLite Viewer !!! (Florian Klampfer)
+Extensão para formatar código sozinho ao salvar: !!! Ruff !!! (Astral Software)
 
 Para importar mais capas usando o comando do arquivo "importar_capas.py" e com o caminho do gerenciador de arquivos do Windows:
     python manage.py importar_capas "C:\Users\luizf\OneDrive\Imagens\capas_livros"
     *OBS: C:\Users\luizf\OneDrive\Imagens\capas_livros é o caminho para as imagens das capas
+
+ruff e coverage (configurados no pyproject.toml)
+    ruff check: aponta problemas do estilo (como aparece) do código
+    ruff check --fix: o ruff corrige automaticamente problemas de estilo (só execute quando aparecer [*])
+    ruff format: padroniza o estilo.
+
+    coverage run manage.py test: execute os testes junto com o coverage (cobertura de testes)
+    coverage report: relatório dos testes, mostra quantas linhas existem (Stmts), quantas nunca rodaram (Miss), 
+    a porcentagem coberta e quais linhas faltaram
+    coverage html: relatório em HTML

@@ -28,8 +28,17 @@ class BookSerializer(serializers.ModelSerializer):
     class Meta:
         model = Book
         fields = [
-            "id", "title", "author", "isbn", "category", "category_name",
-            "language", "publisher", "edition_year", "copies_total", "available",
+            "id",
+            "title",
+            "author",
+            "isbn",
+            "category",
+            "category_name",
+            "language",
+            "publisher",
+            "edition_year",
+            "copies_total",
+            "available",
         ]
 
     def get_available(self, obj) -> int:

@@ -11,11 +11,11 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
+from . import services  # regras de empréstimo, compartilhadas com a API (Aula 8)
 from .exporters import EXPORTERS  # funções que geram CSV, Excel e PDF
 from .forms import ReviewForm, SignUpForm
-from .models import Book, Category, Loan, SearchQuery, Review
+from .models import Book, Category, Loan, Review, SearchQuery
 from .reports import REPORTS  # os relatórios da equipe
-from . import services  # regras de empréstimo, compartilhadas com a API (Aula 8)
 
 BOOKS_PER_PAGE = 10  # quantos livros aparecem por página
 
@@ -62,9 +62,7 @@ def filter_books(params):
     # Busca simples: um texto procurado em vários campos ao mesmo tempo (OU)
     q = params.get("q", "").strip()
     if q:
-        books = books.filter(
-            Q(title__icontains=q) | Q(author__icontains=q) | Q(isbn__icontains=q)
-        )
+        books = books.filter(Q(title__icontains=q) | Q(author__icontains=q) | Q(isbn__icontains=q))
 
     # Busca avançada: cada campo filtra só a sua coluna.
     # **{...} transforma o dicionário em argumento nomeado: {"author__icontains": "x"} -> author__icontains="x"
@@ -108,8 +106,10 @@ def filter_choices():
     return {
         "categories": Category.objects.all(),
         # values_list(..., flat=True) devolve uma lista simples; distinct() remove repetidos
-        "languages": Book.objects.exclude(language="").values_list("language", flat=True)
-                                 .distinct().order_by("language"),
+        "languages": Book.objects.exclude(language="")
+        .values_list("language", flat=True)
+        .distinct()
+        .order_by("language"),
         # Lista de pares (valor, texto) para as opções de ordenação
         "order_options": [(key, label) for key, (label, _) in ORDER_OPTIONS.items()],
     }
@@ -162,8 +162,16 @@ def export_books(request, file_format):
     headers = ["Título", "Autor(a)", "ISBN", "Categoria", "Idioma", "Ano", "Disponíveis", "Total"]
     # Uma lista por livro, na mesma ordem do cabeçalho
     rows = [
-        [b.title, b.author, b.isbn, b.category.name if b.category else "",
-         b.language, b.edition_year or "", b.available, b.copies_total]
+        [
+            b.title,
+            b.author,
+            b.isbn,
+            b.category.name if b.category else "",
+            b.language,
+            b.edition_year or "",
+            b.available,
+            b.copies_total,
+        ]
         for b in books
     ]
     export = EXPORTERS[file_format]  # escolhe a função certa (csv_response, xlsx_response...)

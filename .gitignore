@@ -6,3 +6,6 @@ staticfiles/
 backup.json
 .env
 .vscode/
+.coverage
+htmlcov/
+test_db.sqlite3

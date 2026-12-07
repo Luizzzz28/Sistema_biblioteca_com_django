@@ -1,21 +1,24 @@
-from datetime import timedelta
-from django.contrib.auth import get_user_model
-from django.test import TestCase, override_settings
-from django.urls import reverse
-from django.utils import timezone
-from rest_framework.test import APIClient, APITestCase  # testes da API (Aula 8)
-from django.contrib.auth.models import User
-from django.core import mail  # caixa de saída de e-mails usada nos testes
-
-#Para testar o comando importar_capas
 import tempfile
+import threading
+import unittest.mock
+from datetime import timedelta
+from io import StringIO
 from pathlib import Path
 
+from django.contrib.auth.models import User
+from django.core import mail  # caixa de saída de e-mails usada nos testes
 from django.core.files import File
-from django.core.management import call_command, CommandError
+from django.core.management import CommandError, call_command
+from django.db import connection
+from django.test import TestCase, TransactionTestCase, override_settings
+from django.urls import reverse
+from django.utils import timezone
 from PIL import Image
+from rest_framework.test import APIClient, APITestCase  # testes da API (Aula 8)
 
+from . import services
 from .models import Book, Category, Loan, Review, SearchQuery
+
 
 def make_loan(book, user, days=7):
     return Loan.objects.create(
@@ -25,40 +28,25 @@ def make_loan(book, user, days=7):
     )
 
 
-User = get_user_model()
-
 class LoanModelTests(TestCase):
     """Testes para o modelo Loan."""
 
     def setUp(self):
         """Prepara dados para os testes."""
-        self.user = User.objects.create_user(username='testuser', password='testpass')
-        self.book = Book.objects.create(
-            title='Livro Teste',
-            author='Autor Teste',
-            isbn='1234567890123',
-            copies_total=1
-        )
+        self.user = User.objects.create_user(username="testuser", password="testpass")
+        self.book = Book.objects.create(title="Livro Teste", author="Autor Teste", isbn="1234567890123", copies_total=1)
 
     def test_overdue_logic(self):
         """Testa se empréstimo atrasado é detectado corretamente."""
         # Cria empréstimo com data passada
-        loan = Loan.objects.create(
-            book=self.book,
-            user=self.user,
-            due_date=timezone.localdate() - timedelta(days=1)
-        )
+        loan = Loan.objects.create(book=self.book, user=self.user, due_date=timezone.localdate() - timedelta(days=1))
         self.assertTrue(loan.is_overdue)
         self.assertTrue(loan.is_active)
 
     def test_mark_returned_sets_timestamp(self):
         """Testa se marcar como devolvido define timestamp."""
-        loan = Loan.objects.create(
-            book=self.book,
-            user=self.user,
-            due_date=timezone.localdate() + timedelta(days=7)
-        )
-        
+        loan = Loan.objects.create(book=self.book, user=self.user, due_date=timezone.localdate() + timedelta(days=7))
+
         self.assertIsNone(loan.returned_at)
         loan.mark_returned()
         self.assertIsNotNone(loan.returned_at)
@@ -68,14 +56,10 @@ class LoanModelTests(TestCase):
         """Testa cálculo de cópias disponíveis."""
         # Inicialmente tem 1 cópia disponível
         self.assertEqual(self.book.copies_available, 1)
-        
+
         # Empresta o livro
-        Loan.objects.create(
-            book=self.book,
-            user=self.user,
-            due_date=timezone.localdate() + timedelta(days=7)
-        )
-        
+        Loan.objects.create(book=self.book, user=self.user, due_date=timezone.localdate() + timedelta(days=7))
+
         # Agora tem 0 cópias disponíveis
         self.assertEqual(self.book.copies_available, 0)
 
@@ -123,8 +107,9 @@ class LoanViewsTests(TestCase):
     def setUp(self):
         self.maria = User.objects.create_user("maria", password="senha-forte-123")
         self.joao = User.objects.create_user("joao", password="senha-forte-123")
-        self.book = Book.objects.create(title="Dom Casmurro", author="Machado de Assis",
-                                        isbn="9788535910663", copies_total=1)
+        self.book = Book.objects.create(
+            title="Dom Casmurro", author="Machado de Assis", isbn="9788535910663", copies_total=1
+        )
 
     def test_emprestar_cria_emprestimo(self):
         self.client.force_login(self.maria)
@@ -158,16 +143,16 @@ class AuthViewsTests(TestCase):
 
     def test_logout_requires_post_and_redirects(self):
         """Testa se logout requer POST e redireciona."""
-        user = User.objects.create_user(username='testuser', password='testpass')
-        self.client.login(username='testuser', password='testpass')
-        
+        User.objects.create_user(username="testuser", password="testpass")
+        self.client.login(username="testuser", password="testpass")
+
         # POST deve funcionar
-        response = self.client.post(reverse('logout'))
+        response = self.client.post(reverse("logout"))
         self.assertEqual(response.status_code, 302)  # Redirect
-        
+
         # GET não deve funcionar (Django 5.x)
-        self.client.login(username='testuser', password='testpass')
-        response = self.client.get(reverse('logout'))
+        self.client.login(username="testuser", password="testpass")
+        response = self.client.get(reverse("logout"))
         self.assertEqual(response.status_code, 405)  # Method Not Allowed
 
 
@@ -206,12 +191,30 @@ class CatalogFiltersTests(TestCase):
         self.client.force_login(self.user)
         romance = Category.objects.create(name="Romance")
         tecnologia = Category.objects.create(name="Tecnologia")
-        Book.objects.create(title="Dom Casmurro", author="Machado de Assis", isbn="1111111111111",
-                            category=romance, language="Português", edition_year=1899)
-        Book.objects.create(title="Python Fluente", author="Luciano Ramalho", isbn="2222222222222",
-                            category=tecnologia, language="Português", edition_year=2015)
-        Book.objects.create(title="Pride and Prejudice", author="Jane Austen", isbn="3333333333333",
-                            category=romance, language="Inglês", edition_year=1813)
+        Book.objects.create(
+            title="Dom Casmurro",
+            author="Machado de Assis",
+            isbn="1111111111111",
+            category=romance,
+            language="Português",
+            edition_year=1899,
+        )
+        Book.objects.create(
+            title="Python Fluente",
+            author="Luciano Ramalho",
+            isbn="2222222222222",
+            category=tecnologia,
+            language="Português",
+            edition_year=2015,
+        )
+        Book.objects.create(
+            title="Pride and Prejudice",
+            author="Jane Austen",
+            isbn="3333333333333",
+            category=romance,
+            language="Inglês",
+            edition_year=1813,
+        )
         self.romance = romance
 
     def titles(self, response):
@@ -263,12 +266,15 @@ class AccountTests(TestCase):
 
     def test_cadastro_cria_usuario_e_ja_entra(self):
         # Os nomes password1 e password2 são os campos de senha do UserCreationForm
-        response = self.client.post(reverse("catalog:signup"), {
-            "username": "ana",
-            "email": "ana@exemplo.com",
-            "password1": "uma-senha-bem-forte-42",
-            "password2": "uma-senha-bem-forte-42",
-        })
+        response = self.client.post(
+            reverse("catalog:signup"),
+            {
+                "username": "ana",
+                "email": "ana@exemplo.com",
+                "password1": "uma-senha-bem-forte-42",
+                "password2": "uma-senha-bem-forte-42",
+            },
+        )
         self.assertRedirects(response, reverse("catalog:book_list"))
         self.assertTrue(User.objects.filter(username="ana").exists())
         # Já está logada: a lista de livros abre direto (200) em vez de mandar para o login
@@ -276,12 +282,15 @@ class AccountTests(TestCase):
 
     def test_cadastro_recusa_email_repetido(self):
         User.objects.create_user("ana", email="ana@exemplo.com", password="x")
-        response = self.client.post(reverse("catalog:signup"), {
-            "username": "ana2",
-            "email": "ANA@exemplo.com",  # mesmo e-mail, com letras maiúsculas
-            "password1": "uma-senha-bem-forte-42",
-            "password2": "uma-senha-bem-forte-42",
-        })
+        response = self.client.post(
+            reverse("catalog:signup"),
+            {
+                "username": "ana2",
+                "email": "ANA@exemplo.com",  # mesmo e-mail, com letras maiúsculas
+                "password1": "uma-senha-bem-forte-42",
+                "password2": "uma-senha-bem-forte-42",
+            },
+        )
         self.assertContains(response, "Já existe uma conta com este e-mail.")
 
     def test_recuperar_senha_envia_email(self):
@@ -411,8 +420,11 @@ class DeployTests(TestCase):
     @override_settings(DEBUG=False, ALLOWED_HOSTS=["testserver"])
     def test_paginas_funcionam_com_debug_desligado(self):
         # Simula o servidor: DEBUG=False e apenas o endereço permitido
-        for url in [reverse("catalog:book_list"), reverse("catalog:book_detail", args=[self.book.id]),
-                    reverse("catalog:my_loans")]:
+        for url in [
+            reverse("catalog:book_list"),
+            reverse("catalog:book_detail", args=[self.book.id]),
+            reverse("catalog:my_loans"),
+        ]:
             with self.subTest(url=url):
                 self.assertEqual(self.client.get(url).status_code, 200)
 
@@ -434,8 +446,9 @@ class ApiTests(APITestCase):
         self.joao = User.objects.create_user("joao", password="senha-forte-123")
         self.equipe = User.objects.create_user("bibliotecaria", password="senha-forte-123", is_staff=True)
         self.romance = Category.objects.create(name="Romance")
-        self.book = Book.objects.create(title="Dom Casmurro", author="Machado de Assis", isbn="1111111111111",
-                                        copies_total=1, category=self.romance)
+        self.book = Book.objects.create(
+            title="Dom Casmurro", author="Machado de Assis", isbn="1111111111111", copies_total=1, category=self.romance
+        )
         Book.objects.create(title="Vidas Secas", author="Graciliano Ramos", isbn="2222222222222")
 
     # ---------- leitura pública ----------
@@ -474,8 +487,11 @@ class ApiTests(APITestCase):
 
     def test_equipe_cadastra_altera_e_apaga_livro(self):
         self.client.force_authenticate(self.equipe)
-        response = self.client.post("/api/livros/", {"title": "Iracema", "author": "José de Alencar",
-                                                     "isbn": "3333333333333", "copies_total": 2}, format="json")
+        response = self.client.post(
+            "/api/livros/",
+            {"title": "Iracema", "author": "José de Alencar", "isbn": "3333333333333", "copies_total": 2},
+            format="json",
+        )
         self.assertEqual(response.status_code, 201)
         novo_id = response.data["id"]
         self.assertEqual(response.data["available"], 2)
@@ -490,8 +506,9 @@ class ApiTests(APITestCase):
 
     def test_isbn_repetido_da_400(self):
         self.client.force_authenticate(self.equipe)
-        response = self.client.post("/api/livros/", {"title": "X", "author": "Y", "isbn": "1111111111111"},
-                                    format="json")
+        response = self.client.post(
+            "/api/livros/", {"title": "X", "author": "Y", "isbn": "1111111111111"}, format="json"
+        )
         self.assertEqual(response.status_code, 400)
         self.assertIn("isbn", response.data)  # a resposta diz qual campo está errado
 
@@ -567,8 +584,89 @@ class ApiTests(APITestCase):
         self.assertEqual(self.client.get("/api/schema/").status_code, 200)
 
 
+class CoverageGapTests(TestCase):
+    """Aula 9: testes que faltavam, encontrados com o relatório de cobertura."""
+
+    def setUp(self):
+        self.maria = User.objects.create_user("maria", password="senha-forte-123")
+        self.book = Book.objects.create(
+            title="Dom Casmurro", author="Machado de Assis", isbn="1111111111111", copies_total=2
+        )
+
+    def test_nao_empresta_o_mesmo_livro_duas_vezes(self):
+        # A regra existia desde a Aula 2, mas nenhum teste passava por ela
+        services.borrow_book(self.book, self.maria)
+        with self.assertRaisesMessage(services.LoanError, "Você já está com"):
+            services.borrow_book(self.book, self.maria)
+        self.assertEqual(Loan.objects.filter(user=self.maria).count(), 1)
+
+    def test_comando_popular_acervo_nao_duplica(self):
+        # call_command roda um comando do manage.py dentro do teste; StringIO guarda o que ele imprimiria
+        call_command("popular_acervo", stdout=StringIO())
+        call_command("popular_acervo", stdout=StringIO())  # rodar de novo não pode duplicar nada
+        self.assertEqual(Book.objects.filter(isbn__startswith="9780000").count(), 30)
+        self.assertEqual(Category.objects.count(), 8)
+
+    def test_acao_do_admin_marca_como_devolvido(self):
+        loan = make_loan(self.book, self.maria)
+        admin = User.objects.create_superuser("admin", password="senha-forte-123")
+        self.client.force_login(admin)
+        # O formulário de ações do Admin envia o nome da ação e os ids marcados na lista
+        self.client.post(
+            reverse("admin:catalog_loan_changelist"),
+            {"action": "marcar_como_devolvido", "_selected_action": [loan.id]},
+        )
+        loan.refresh_from_db()
+        self.assertFalse(loan.is_active)
+
+
+class ConcurrencyTests(TransactionTestCase):
+    """Aula 9: duas pessoas tentam pegar a última cópia exatamente ao mesmo tempo."""
+
+    def test_duas_pessoas_nao_levam_a_ultima_copia(self):
+        book = Book.objects.create(
+            title="Dom Casmurro", author="Machado de Assis", isbn="1111111111111", copies_total=1
+        )
+        maria = User.objects.create_user("maria", password="x")
+        joao = User.objects.create_user("joao", password="x")
+
+        # A "barreira" faz as duas threads esperarem uma pela outra num ponto do código:
+        # logo depois de conferir as cópias e antes de gravar o empréstimo.
+        barreira = threading.Barrier(2, timeout=2)
+        localdate_original = timezone.localdate
+
+        def espera_a_outra_pessoa(*args, **kwargs):
+            try:
+                barreira.wait()  # as duas chegam aqui depois de conferir que "há cópia"
+            except threading.BrokenBarrierError:
+                pass  # a outra thread não chegou (estava bloqueada esperando a primeira terminar)
+            return localdate_original(*args, **kwargs)
+
+        resultados = []
+
+        def tentar_emprestar(usuario):
+            try:
+                services.borrow_book(Book.objects.get(pk=book.pk), usuario)
+                resultados.append("emprestou")
+            except services.LoanError:
+                resultados.append("recusado")
+            finally:
+                connection.close()  # cada thread usa a sua própria conexão com o banco
+
+        with unittest.mock.patch("catalog.services.timezone.localdate", side_effect=espera_a_outra_pessoa):
+            threads = [threading.Thread(target=tentar_emprestar, args=(u,)) for u in (maria, joao)]
+            for t in threads:
+                t.start()
+            for t in threads:
+                t.join()
+
+        self.assertEqual(sorted(resultados), ["emprestou", "recusado"])
+        self.assertEqual(Loan.objects.filter(book=book).count(), 1)
+
+
 class ImportarCapasCommandTests(TestCase):
-    '''Testes para o comando de gerenciamento importar_capas.'''
+    """Testes para o comando de gerenciamento importar_capas."""
+
     def setUp(self):
         pasta_imagens = tempfile.TemporaryDirectory()
         pasta_media = tempfile.TemporaryDirectory()
