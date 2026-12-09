@@ -12,7 +12,7 @@ from django.utils import timezone
 
 from .models import Book, Loan
 
-LOAN_DAYS = 14  # prazo padrão de empréstimo, em dias corridos (contando fins de semana e feriados)
+LOAN_DAYS = 21  # prazo padrão de empréstimo, em dias corridos (contando fins de semana e feriados)
 
 
 class LoanError(Exception):

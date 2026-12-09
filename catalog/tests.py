@@ -664,6 +664,17 @@ class ConcurrencyTests(TransactionTestCase):
         self.assertEqual(Loan.objects.filter(book=book).count(), 1)
 
 
+class LoanPeriodTests(TestCase):
+    """Aula 10: a biblioteca aumentou o prazo de empréstimo para 21 dias."""
+
+    def test_prazo_do_emprestimo_e_de_21_dias(self):
+        maria = User.objects.create_user("maria", password="senha-forte-123")
+        book = Book.objects.create(title="Dom Casmurro", author="Machado de Assis", isbn="1111111111111")
+        loan = services.borrow_book(book, maria)
+        # O prazo é contado a partir de hoje
+        self.assertEqual(loan.due_date, timezone.localdate() + timedelta(days=21))
+
+
 class ImportarCapasCommandTests(TestCase):
     """Testes para o comando de gerenciamento importar_capas."""
 
