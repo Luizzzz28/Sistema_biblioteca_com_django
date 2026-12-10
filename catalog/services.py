@@ -5,7 +5,7 @@ pelas páginas do site (views.py) e pela API (api_views.py).
 Assim a regra é escrita uma vez só, e as duas portas de entrada se comportam igual.
 """
 
-from datetime import timedelta  # representa um intervalo de tempo (ex.: 14 dias)
+from datetime import timedelta  # representa um intervalo de tempo (ex.: 21 dias)
 
 from django.db import transaction
 from django.utils import timezone
