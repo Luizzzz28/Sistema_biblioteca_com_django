@@ -217,6 +217,26 @@ form button.logout-btn:hover {
 }
 
 
+/* RODAPÉ */
+/* Rodapé no fim da janela em páginas curtas */
+body:not(.login-page):not(.password-reset-page):not(.signup-screen) {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+body:not(.login-page):not(.password-reset-page):not(.signup-screen) > main {
+    flex: 1;
+}
+
+/* Aparência do rodapé em todas as páginas */
+footer {
+    background-color: #f1f1f1;
+    color: #333;
+    text-align: center;
+    padding: 1rem 2rem;
+}
+
 /* LOGIN */
 /* Estilos específicos para a página de login */
 body.login-page {
